@@ -5,7 +5,7 @@ ponytail 스킬 본문과 `/ponytail` 명령을 코어에 내장하지 않고 `.
 
 - 플러그인 ID: `com.sleepysoong.logent.ponytail`
 - 진입 클래스: `com.sleepysoong.logent.ponytail.PonytailPlugin`
-- 플러그인 API: `com.sleepysoong.logent:logent-plugin-api:4.0.0`
+- 플러그인 API: `com.sleepysoong.logent:logent-plugin-api:5.0.1`
 - 저장소: https://github.com/logentworld/ponytail-logent (원본 포크)
 - 원본 버전: v5.3.3 · 커밋 `96608e078b2d5ea607c5c3b8b5a54d1c1fba6846`
 

@@ -192,6 +192,53 @@ class PonytailPluginTest {
     }
 
     @Test
+    fun `대문자와 앞뒤 공백이 섞인 review와 audit 인자도 소문자 스킬 이름으로 정규화한다`() = runBlocking {
+        listOf("REVIEW" to "review", "  AUDIT " to "audit").forEach { (rawArg, expected) ->
+            val plugin = PonytailPlugin()
+            val host = rulesHost()
+            val recorder = SlashRecorder(host)
+            val result = plugin.slashCommands().single().execute(rawArg, recorder)
+
+            assertEquals(
+                "skill 도구로 ponytail-${expected}를 읽고 그 절차대로 현재 변경을 검토해 주세요. " +
+                    "발견한 문제는 심각도와 근거(file:line)를 붙여 주세요.",
+                result.prompt,
+            )
+            assertEquals(
+                listOf(
+                    "Ponytail ${expected}를 시작해요. 변경 범위와 저장소를 읽고, " +
+                        "문제·근거·수정·건너뛸 위험을 정리해 주세요." to false,
+                ),
+                recorder.replies,
+            )
+        }
+    }
+
+    @Test
+    fun `세션 초기화 시 규칙 자산 캐시를 비워 갱신된 rules를 다시 읽는다`() = runBlocking {
+        var currentRules = "초기 규칙이에요."
+        val plugin = PonytailPlugin()
+        val host = FakePluginHost(
+            assetSource = { path ->
+                assertEquals(RULES_ASSET, path)
+                currentRules.toByteArray()
+            },
+            settings = mapOf("enabled" to "true"),
+        )
+        val hooks = plugin.hooks()!!
+
+        assertEquals("base\n\n## Ponytail 모드 규칙\n초기 규칙이에요.", hooks.systemPrompt(hook(host), "base"))
+
+        currentRules = "갱신된 규칙이에요."
+        plugin.onSessionReset()
+        assertEquals("base\n\n## Ponytail 모드 규칙\n갱신된 규칙이에요.", hooks.systemPrompt(hook(host), "base"))
+
+        currentRules = "두 번째 갱신 규칙이에요."
+        hooks.sessionReset()
+        assertEquals("base\n\n## Ponytail 모드 규칙\n두 번째 갱신 규칙이에요.", hooks.systemPrompt(hook(host), "base"))
+    }
+
+    @Test
     fun `알 수 없는 인자와 빈 인자는 현재 상태와 사용법을 알려 준다`() = runBlocking {
         val plugin = PonytailPlugin()
         val command = plugin.slashCommands().single()

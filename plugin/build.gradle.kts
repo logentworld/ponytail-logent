@@ -35,24 +35,17 @@ kotlin {
     }
 }
 
-// 원본 스킬 트리를 그대로 자산 스냅샷으로 만들어 테스트와 패키징이 같은 바이트를 써요.
-val stagedAssets = tasks.register<Sync>("stagePluginAssets") {
-    from(layout.projectDirectory.dir("src/main/assets"))
-    into(layout.buildDirectory.dir("staged/pluginAssets"))
-}
 apply(from = pluginRepository.resolve("scripts/artifacts.gradle.kts"))
 
+val pluginApi = "${apiPin.getProperty("group")}:${apiPin.getProperty("artifact")}:${apiPin.getProperty("version")}"
+
 dependencies {
-    implementation("${apiPin.getProperty("group")}:${apiPin.getProperty("artifact")}:${apiPin.getProperty("version")}")
+    compileOnly(pluginApi)
+    testImplementation(pluginApi)
     testImplementation("junit:junit:4.13.2")
 }
 
 tasks.withType<Test>().configureEach {
-    dependsOn(stagedAssets)
-    systemProperty(
-        "logent.plugin.assets",
-        layout.buildDirectory.dir("staged/pluginAssets").get().asFile.absolutePath,
-    )
     systemProperty(
         "logent.ponytail.assets",
         layout.projectDirectory.dir("src/main/assets").asFile.absolutePath,

@@ -69,6 +69,7 @@ class PonytailPlugin : LogentPlugin {
 
             override fun sessionReset() {
                 sessionOverrides.clear()
+                cachedRules = null
             }
         }
     }
@@ -85,6 +86,7 @@ class PonytailPlugin : LogentPlugin {
 
     override fun onSessionReset() {
         sessionOverrides.clear()
+        cachedRules = null
     }
 
     private suspend fun readRules(host: PluginHost): String? {
@@ -99,17 +101,18 @@ class PonytailPlugin : LogentPlugin {
     }
 
     private suspend fun handleCommand(args: String, context: PluginSlashContext): PluginSlashResult {
-        return when (args.lowercase(Locale.ROOT)) {
+        val subcommand = args.trim().lowercase(Locale.ROOT)
+        return when (subcommand) {
             "on" -> setEnabled(enabled = true, context)
             "off" -> setEnabled(enabled = false, context)
             "review", "audit" -> {
                 sessionOverrides[context.sessionId] = true
                 context.reply(
-                    "Ponytail ${args}를 시작해요. 변경 범위와 저장소를 읽고, " +
+                    "Ponytail ${subcommand}를 시작해요. 변경 범위와 저장소를 읽고, " +
                         "문제·근거·수정·건너뛸 위험을 정리해 주세요.",
                 )
                 PluginSlashResult(
-                    prompt = "skill 도구로 ponytail-${args}를 읽고 그 절차대로 현재 변경을 검토해 주세요. " +
+                    prompt = "skill 도구로 ponytail-${subcommand}를 읽고 그 절차대로 현재 변경을 검토해 주세요. " +
                         "발견한 문제는 심각도와 근거(file:line)를 붙여 주세요.",
                 )
             }
